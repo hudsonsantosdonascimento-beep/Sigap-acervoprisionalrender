@@ -1,0 +1,35 @@
+{
+  "name": "sigap-firebase",
+  "version": "1.0.0",
+  "description": "SiGAP - Sistema de Gestão de Acervos Prisionais - Firebase Edition",
+  "type": "module",
+  "engines": {
+    "node": "20.0.0"
+  },
+  "scripts": {
+    "install-all": "npm install && cd functions-firebase && npm install && cd ..",
+    "firebase:login": "firebase login",
+    "firebase:deploy": "firebase deploy",
+    "firebase:deploy:functions": "firebase deploy --only functions",
+    "firebase:deploy:hosting": "firebase deploy --only hosting",
+    "firebase:deploy:firestore": "firebase deploy --only firestore",
+    "firebase:serve": "firebase emulators:start --only functions,firestore",
+    "firebase:logs": "firebase functions:log",
+    "render:start": "node render-server.js",
+    "start": "node render-server.js"
+  },
+  "keywords": [
+    "sigap",
+    "prisões",
+    "gestão de acervos",
+    "firebase",
+    "seap-rn"
+  ],
+  "author": "SEAP-RN",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "firebase": "^12.10.0",
+    "postgres": "^3.4.5"
+  }
+}

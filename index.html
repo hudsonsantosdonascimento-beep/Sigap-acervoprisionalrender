@@ -1,0 +1,451 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#0055cc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SiGAP" />
+  <title>SiGAP - Sistema de Gestão de Acervos Prisionais RN</title>
+  <meta name="description" content="SiGAP: Sistema de Gestão de Acervos Prisionais. Plataforma oficial para gerenciamento de bibliotecas prisionais da SEAP-RN." />
+  <meta name="keywords" content="SEAP, biblioteca prisional, Rio Grande do Norte, gestão de acervos, sistema prisional" />
+  <meta name="author" content="SEAP-RN" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/brand/logo-estado-rn.png" alt="Brasão do Rio Grande do Norte" class="header-emblem" />
+      <h1 id="app-title">SiGAP - SISTEMA DE GESTÃO DE ACERVOS PRISIONAIS SEAP-RN</h1>
+    </div>
+    <div class="actions">
+      <button id="theme-toggle-btn" class="btn secondary" type="button" aria-label="Alternar modo claro/escuro">🌙</button>
+      <select id="language-select" aria-label="Idioma"></select>
+      <button id="switch-user-btn" class="btn secondary hidden" type="button">Trocar usuário</button>
+      <button id="install-btn" class="btn secondary">Instalar app</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="login-shell">
+      <div class="brand-badge" aria-hidden="true">
+        <img src="assets/brand/logo-sispern.png" alt="Emblema do Sistema Penitenciário RN" class="brand-emblem" />
+      </div>
+      <section class="card login-card">
+        <h2 id="login-title">Acesso ao sistema</h2>
+        <p id="login-subtitle">Entre com suas credenciais para acessar o painel.</p>
+        <div class="install-cta">
+          <button id="install-login-btn" class="btn primary pulse">Instalar App</button>
+          <p id="install-login-status" class="status"></p>
+        </div>
+        <form id="login-form" autocomplete="off">
+          <label>
+            <span>Login (email, CPF ou matrícula)</span>
+            <input type="text" id="login-email" required autocomplete="off" />
+          </label>
+          <label>
+            <span>Senha</span>
+            <div class="password-wrapper">
+              <input type="password" id="login-password" required autocomplete="off" />
+              <button type="button" class="toggle-pwd-btn" data-target="login-password" aria-label="Mostrar/ocultar senha">👁️</button>
+            </div>
+          </label>
+          <label id="login-unit-wrap" class="hidden">
+            <span>Unidade (somente para confirmação, opcional)</span>
+            <select id="login-unit"></select>
+          </label>
+          <button class="btn primary" type="submit">Entrar</button>
+        </form>
+        <p id="login-status" class="status"></p>
+        <p id="offline-users-info" class="hint" style="font-size:0.85rem; margin-top:8px;"></p>
+        <section class="qr-box">
+          <h3>Acesso rápido por QR Code</h3>
+          <p>Escaneie para abrir este app no celular.</p>
+          <img id="login-qr" alt="QR Code de acesso ao app" />
+        </section>
+        <details id="master-setup-box">
+          <summary>Cadastro inicial do Master</summary>
+          <form id="master-setup-form" autocomplete="off">
+            <label><span>Nome completo</span><input type="text" id="setup-full-name" required /></label>
+            <label><span>Matrícula</span><input type="text" id="setup-matricula" required /></label>
+            <label><span>CPF</span><input type="text" id="setup-cpf" required /></label>
+            <label><span>Email</span><input type="email" id="setup-email" required /></label>
+            <label>
+              <span>Login principal</span>
+              <select id="setup-login-mode" required>
+                <option value="cpf">CPF</option>
+                <option value="matricula">Matrícula</option>
+              </select>
+            </label>
+            <label><span>Senha</span><div class="password-wrapper"><input type="password" id="setup-password" minlength="8" required autocomplete="new-password" /><button type="button" class="toggle-pwd-btn" data-target="setup-password" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+            <button class="btn primary" type="submit">Criar Master inicial</button>
+          </form>
+          <p id="setup-status" class="status"></p>
+        </details>
+      </section>
+    </section>
+
+    <section id="master-panel" class="card hidden">
+      <h2>Painel Master</h2>
+      <p>Cadastro de diretores por unidade e visão estadual em tempo real.</p>
+      <button id="open-master-monitor-modal" class="btn secondary" type="button">Abrir monitoramento das unidades</button>
+      <form id="director-form" autocomplete="off">
+        <label>
+          <span>Nome do diretor</span>
+          <input type="text" id="director-name" required />
+        </label>
+        <label>
+          <span>Matrícula do diretor</span>
+          <input type="text" id="director-matricula" required />
+        </label>
+        <label>
+          <span>CPF do diretor</span>
+          <input type="text" id="director-cpf" required />
+        </label>
+        <label>
+          <span>Email do diretor</span>
+          <input type="email" id="director-email" />
+        </label>
+        <label>
+          <span>Senha do diretor (definida pelo Master)</span>
+          <div class="password-wrapper">
+            <input type="password" id="director-password" minlength="8" required autocomplete="new-password" />
+            <button type="button" class="toggle-pwd-btn" data-target="director-password" aria-label="Mostrar/ocultar senha">👁️</button>
+          </div>
+        </label>
+        <label>
+          <span>Unidade</span>
+          <select id="director-unit" required></select>
+        </label>
+        <button class="btn primary" type="submit">Cadastrar diretor</button>
+      </form>
+      <div id="director-list" class="list"></div>
+      <h3>Segurança do Master</h3>
+      <form id="change-password-form" autocomplete="off">
+        <label><span>Senha atual</span><div class="password-wrapper"><input type="password" id="pwd-current" required autocomplete="off" /><button type="button" class="toggle-pwd-btn" data-target="pwd-current" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+        <label><span>Nova senha</span><div class="password-wrapper"><input type="password" id="pwd-new" minlength="8" required autocomplete="new-password" /><button type="button" class="toggle-pwd-btn" data-target="pwd-new" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+        <button class="btn secondary" type="submit">Criar nova senha</button>
+      </form>
+      <button id="refresh-master" class="btn secondary">Atualizar eventos do Master</button>
+      <p id="master-status" class="status"></p>
+    </section>
+
+    <section id="analyst-panel" class="card hidden">
+      <h2>Painel Analista</h2>
+      <p>Controle total do app com manutenção e implantação de novas funcionalidades.</p>
+      <button id="open-analyst-modal" class="btn secondary">Abrir manutenção</button>
+      <p id="analyst-status" class="status"></p>
+    </section>
+
+    <section id="director-panel" class="card hidden">
+      <h2>Painel do Diretor</h2>
+      <p>O diretor pode cadastrar até <strong>2 usuários comuns</strong> da sua unidade, com permissão apenas para acervo e empréstimos.</p>
+      <form id="common-user-form">
+        <label>
+          <span>Nome completo</span>
+          <input type="text" id="common-full-name" required />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" id="common-email" required />
+        </label>
+        <label>
+          <span>Matrícula</span>
+          <input type="text" id="common-matricula" required />
+        </label>
+        <label>
+          <span>CPF</span>
+          <input type="text" id="common-cpf" required />
+        </label>
+        <fieldset>
+          <legend>Restrições / Permissões (obrigatório)</legend>
+          <label><input type="checkbox" class="common-perm" value="QUICK_SEARCH" /> Busca rápida</label>
+          <label><input type="checkbox" class="common-perm" value="OVERDUE_VIEW" /> Ver livros em atraso</label>
+          <label><input type="checkbox" class="common-perm" value="BOOK_UPSERT" /> Inclusão de acervo</label>
+          <label><input type="checkbox" class="common-perm" value="LOAN_UPSERT" /> Empréstimo de livros</label>
+          <label><input type="checkbox" class="common-perm" value="LOAN_RETURN" /> Devolução de livros</label>
+        </fieldset>
+        <button class="btn primary" type="submit">Cadastrar usuário comum</button>
+      </form>
+      <div id="common-user-list" class="list"></div>
+      <p id="director-status" class="status"></p>
+    </section>
+
+    <section id="backup-panel" class="card hidden">
+      <h2>Backup automático</h2>
+      <p>Salvamento local e em nuvem para segurança dos dados.</p>
+      <button id="backup-now-btn" class="btn secondary">Executar backup agora</button>
+      <p id="backup-status" class="status"></p>
+    </section>
+
+    <section id="common-permissions-panel" class="card hidden">
+      <h2>Permissões do Usuário Comum</h2>
+      <div id="common-permissions-list" class="list"></div>
+    </section>
+
+    <section id="app-shell" class="hidden">
+    <section class="card">
+      <h2>Painel da Unidade</h2>
+      <p>Resumo operacional da unidade logada com dados de acervo, leitores e atrasos.</p>
+      <button id="open-unit-modal" class="btn secondary" type="button">Abrir modal da unidade</button>
+    </section>
+
+    <section class="card" id="quick-search-card">
+      <h2>Busca rápida</h2>
+      <label>
+        <span>Pesquisar em leitores, diretores, unidades e SIAPEM</span>
+        <input type="text" id="quick-search" placeholder="Digite nome, unidade, bloco, cela, SIAPEM..." />
+      </label>
+      <div id="quick-search-results" class="list"></div>
+    </section>
+
+    <section class="card" id="overdue-card">
+      <h2>Alerta de livros em atraso</h2>
+      <p>Relação para recolhimento imediato pela equipe da unidade.</p>
+      <div id="overdue-list" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Painel de contadores</h2>
+      <div class="kpis">
+        <div class="kpi"><strong id="kpi-books">0</strong><span>Livros no acervo</span></div>
+        <div class="kpi"><strong id="kpi-loans">0</strong><span>Livros emprestados</span></div>
+        <div class="kpi"><strong id="kpi-readers">0</strong><span>PPLs leitores</span></div>
+        <div class="kpi"><strong id="kpi-reviewers">0</strong><span>Resenhistas</span></div>
+        <div class="kpi"><strong id="kpi-overdue">0</strong><span>Livros em atraso</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="reader-card">
+      <h2 id="reader-title">Cadastro de Leitor</h2>
+      <form id="reader-form">
+        <label>
+          <span id="label-name">Nome</span>
+          <input type="text" id="name" required />
+        </label>
+
+        <label>
+          <span id="label-unit">Unidade</span>
+          <input type="text" id="unit" placeholder="Ex.: PEA" required />
+        </label>
+
+        <label>
+          <span id="label-siapem">SIAPEM</span>
+          <input type="text" id="siapem" />
+        </label>
+
+        <label>
+          <span id="label-cpf">CPF</span>
+          <input type="text" id="cpf" />
+        </label>
+
+        <label>
+          <span id="label-reader-number">Numero do Leitor</span>
+          <input type="text" id="reader-number" />
+        </label>
+
+        <label>
+          <span id="label-resenha-number">Numero da Resenha</span>
+          <input type="text" id="resenha-number" />
+        </label>
+
+        <label>
+          <span id="label-block">Pavilhao / Bloco</span>
+          <select id="block" required>
+            <option value="1">Bloco 1</option>
+            <option value="2">Bloco 2</option>
+            <option value="3">Bloco 3</option>
+            <option value="4">Bloco 4</option>
+            <option value="5">Bloco 5</option>
+            <option value="6">Bloco 6</option>
+            <option value="OUTROS">Outros</option>
+          </select>
+        </label>
+
+        <label id="other-block-wrap" hidden>
+          <span id="label-other-block">Informe o bloco</span>
+          <input type="text" id="other-block" />
+        </label>
+
+        <label>
+          <span id="label-cell">Cela</span>
+          <input type="text" id="cell" placeholder="Ex.: C-12" required />
+        </label>
+
+        <label id="other-cell-wrap" hidden>
+          <span id="label-other-cell">Outro local (opcional)</span>
+          <input type="text" id="other-cell" />
+        </label>
+
+        <label>
+          <span id="label-reviewer">Leitor Resenhista</span>
+          <select id="is-reviewer">
+            <option value="false">Nao</option>
+            <option value="true">Sim</option>
+          </select>
+        </label>
+
+        <label>
+          <span id="label-fault">Falta disciplinar</span>
+          <select id="has-fault">
+            <option value="false">Nao</option>
+            <option value="true">Sim</option>
+          </select>
+        </label>
+
+        <button class="btn primary" type="submit" id="save-btn">Salvar localmente</button>
+      </form>
+      <p id="status" class="status"></p>
+      <div id="reader-list" class="list"></div>
+    </section>
+
+    <section class="card" id="book-card">
+      <h2>Cadastro de Acervo</h2>
+      <form id="book-form">
+        <label><span>Título</span><input type="text" id="book-title" required /></label>
+        <label><span>Autor</span><input type="text" id="book-author" /></label>
+        <label><span>ISBN</span><input type="text" id="book-isbn" /></label>
+        <label><span>Quantidade</span><input type="number" id="book-qty" min="1" value="1" required /></label>
+        <label>
+          <span>PV / Bloco</span>
+          <select id="book-block" required>
+            <option value="1">Bloco 1</option>
+            <option value="2">Bloco 2</option>
+            <option value="3">Bloco 3</option>
+            <option value="4">Bloco 4</option>
+            <option value="5">Bloco 5</option>
+            <option value="6">Bloco 6</option>
+            <option value="OUTROS">Outros</option>
+          </select>
+        </label>
+        <label id="book-other-block-wrap" hidden><span>Nome do local (Outros)</span><input type="text" id="book-other-block" /></label>
+        <label><span>Prateleira / Localização</span><input type="text" id="book-shelf" placeholder="Ex.: Estante A, Prateleira 2" /></label>
+        <button class="btn primary" type="submit">Salvar acervo</button>
+      </form>
+      <p id="book-status" class="status"></p>
+      <div id="book-list" class="list"></div>
+    </section>
+
+    <section class="card" id="review-card">
+      <h2>Resenha Escaneada</h2>
+      <form id="review-form">
+        <label><span>Leitor (ID ou nome de referência)</span><input type="text" id="review-reader" required /></label>
+        <label><span>Mês</span><input type="number" id="review-month" min="1" max="12" required /></label>
+        <label><span>Ano</span><input type="number" id="review-year" min="2020" max="2100" required /></label>
+        <label><span>Arquivo / URL</span><input type="text" id="review-file" placeholder="URL ou nome do arquivo" required /></label>
+        <button class="btn primary" type="submit">Salvar resenha</button>
+      </form>
+      <p id="review-status" class="status"></p>
+      <div id="review-list" class="list"></div>
+    </section>
+    </section>
+  </main>
+
+  <div id="analyst-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="analyst-modal-title">
+    <div class="modal-content">
+      <h3 id="analyst-modal-title">Manutenção e Implantação</h3>
+      <form id="analyst-form" autocomplete="off">
+        <label>
+          <span>Tipo de ação</span>
+          <select id="analyst-action" required>
+            <option value="manutencao">Manutenção corretiva</option>
+            <option value="melhoria">Melhoria evolutiva</option>
+            <option value="implantacao">Implantação de nova funcionalidade</option>
+          </select>
+        </label>
+        <label>
+          <span>IDE / Ferramenta</span>
+          <select id="analyst-ide" required>
+            <option value="vscode">VS Code</option>
+            <option value="cursor">Cursor</option>
+            <option value="windsurf">Windsurf</option>
+            <option value="jetbrains">JetBrains</option>
+          </select>
+        </label>
+        <label>
+          <span>App de manutenção</span>
+          <select id="analyst-app" required>
+            <option value="netlify">Netlify</option>
+            <option value="supabase">Supabase</option>
+            <option value="cloudflare">Cloudflare</option>
+            <option value="github">GitHub</option>
+          </select>
+        </label>
+        <label>
+          <span>Credencial/API key</span>
+          <input type="password" id="analyst-token" placeholder="Token da plataforma escolhida" required autocomplete="off" />
+        </label>
+        <button class="btn primary" type="submit">Sincronizar credencial</button>
+      </form>
+      <button id="close-analyst-modal" class="btn secondary">Voltar</button>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-content">
+      <h3 id="edit-modal-title">✏️ Edição de registro</h3>
+      <form id="edit-form"></form>
+      <button id="close-edit-modal" class="btn secondary">Voltar</button>
+    </div>
+  </div>
+
+  <div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-content">
+      <h3 id="delete-modal-title">🗑️ Confirmar exclusão</h3>
+      <p id="delete-message">Deseja excluir este registro?</p>
+      <button id="confirm-delete-btn" class="btn primary">Excluir</button>
+      <button id="close-delete-modal" class="btn secondary">Voltar</button>
+    </div>
+  </div>
+
+  <div id="return-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+    <div class="modal-content">
+      <h3 id="return-modal-title">📚 Confirmar devolução</h3>
+      <p id="return-message">Deseja confirmar a devolução?</p>
+      <button id="confirm-return-btn" class="btn primary">Confirmar devolução</button>
+      <button id="close-return-modal" class="btn secondary">Voltar</button>
+    </div>
+  </div>
+
+  <div id="master-monitor-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="master-monitor-title">
+    <div class="modal-content">
+      <h3 id="master-monitor-title">Monitoramento Master - 18 Unidades</h3>
+      <div id="master-monitor-content" class="master-monitor-root"></div>
+      <button id="close-master-monitor-modal" class="btn secondary" type="button">Voltar</button>
+    </div>
+  </div>
+
+  <div id="unit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="unit-modal-title">
+    <div class="modal-content">
+      <h3 id="unit-modal-title">Painel da Unidade</h3>
+      <div id="unit-modal-content" class="list"></div>
+      <button id="close-unit-modal" class="btn secondary" type="button">Voltar</button>
+    </div>
+  </div>
+
+  <div id="force-pwd-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="force-pwd-title">
+    <div class="modal-content">
+      <h3 id="force-pwd-title">Troca de senha obrigatoria</h3>
+      <p>Sua senha temporaria deve ser alterada antes de usar o sistema.</p>
+      <form id="force-pwd-form" autocomplete="off">
+        <label><span>Senha temporaria atual</span><div class="password-wrapper"><input type="password" id="force-pwd-current" required autocomplete="off" /><button type="button" class="toggle-pwd-btn" data-target="force-pwd-current" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+        <label><span>Nova senha (minimo 8 caracteres)</span><div class="password-wrapper"><input type="password" id="force-pwd-new" minlength="8" required autocomplete="new-password" /><button type="button" class="toggle-pwd-btn" data-target="force-pwd-new" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+        <label><span>Confirmar nova senha</span><div class="password-wrapper"><input type="password" id="force-pwd-confirm" minlength="8" required autocomplete="new-password" /><button type="button" class="toggle-pwd-btn" data-target="force-pwd-confirm" aria-label="Mostrar/ocultar senha">👁️</button></div></label>
+        <button class="btn primary" type="submit">Alterar senha e continuar</button>
+      </form>
+      <p id="force-pwd-status" class="status"></p>
+    </div>
+  </div>
+
+  <script src="unit-codes.js"></script>
+  <script src="app.js"></script>
+  <footer class="footer-dev">(DESENVOLVEDOR HUDSON SANTOS DO NASCIMENTO) <span id="build-id-badge"></span></footer>
+
+  <!-- Toast de confirmação de instalação PWA -->
+  <div id="pwa-install-toast" role="alert" aria-live="assertive"></div>
+</body>
+</html>
